@@ -3,7 +3,6 @@ import pkg from '../dist/cjs/index.js';
 const { noolmatch, match } = pkg;
 import { minimatch } from 'minimatch';
 import micromatch from 'micromatch';
-import picomatch from 'picomatch';
 
 const WARMUP = 500;
 const ITERATIONS = 5000;
@@ -52,13 +51,11 @@ function printTable(results) {
     'noolmatch',
     'minimatch',
     'micromatch',
-    'picomatch',
     'vs minimatch',
     'vs micromatch',
-    'vs picomatch',
   ];
-  const widths = [30, 14, 14, 14, 14, 14, 14, 14];
-  const aligns = ['left', 'right', 'right', 'right', 'right', 'right', 'right', 'right'];
+  const widths = [30, 14, 14, 14, 14, 14];
+  const aligns = ['left', 'right', 'right', 'right', 'right', 'right'];
 
   console.log(printRow(headers, widths, aligns));
   console.log('|' + widths.map(w => '-'.repeat(w + 2)).join('|') + '|');
@@ -66,16 +63,13 @@ function printTable(results) {
   for (const r of results) {
     const vsMinimatch = (r.noolmatch.opsPerSec / r.minimatch.opsPerSec).toFixed(1);
     const vsMicromatch = (r.noolmatch.opsPerSec / r.micromatch.opsPerSec).toFixed(1);
-    const vsPicomatch = (r.noolmatch.opsPerSec / r.picomatch.opsPerSec).toFixed(1);
     const row = [
       r.label,
       r.noolmatch.opsPerSec.toLocaleString(),
       r.minimatch.opsPerSec.toLocaleString(),
       r.micromatch.opsPerSec.toLocaleString(),
-      r.picomatch.opsPerSec.toLocaleString(),
       `${vsMinimatch}x`,
       `${vsMicromatch}x`,
-      `${vsPicomatch}x`,
     ];
     console.log(printRow(row, widths, aligns));
   }
@@ -92,9 +86,7 @@ const tests = [
       const nm = () => match(target, p);
       const mm = () => minimatch(target, p);
       const mc = () => micromatch.isMatch(target, p);
-      const pm = picomatch(p);
-      const pc = () => pm(target);
-      return { nm, mm, mc, pc };
+      return { nm, mm, mc };
     },
   },
   {
@@ -105,9 +97,7 @@ const tests = [
       const nm = () => { for (const t of targets) match(t, p); };
       const mm = () => { for (const t of targets) minimatch(t, p); };
       const mc = () => { for (const t of targets) micromatch.isMatch(t, p); };
-      const pm = picomatch(p);
-      const pc = () => { for (const t of targets) pm(t); };
-      return { nm, mm, mc, pc };
+      return { nm, mm, mc };
     },
   },
   {
@@ -118,9 +108,7 @@ const tests = [
       const nm = () => { for (const t of targets) match(t, p); };
       const mm = () => { for (const t of targets) minimatch(t, p); };
       const mc = () => { for (const t of targets) micromatch.isMatch(t, p); };
-      const pm = picomatch(p);
-      const pc = () => { for (const t of targets) pm(t); };
-      return { nm, mm, mc, pc };
+      return { nm, mm, mc };
     },
   },
   {
@@ -131,9 +119,7 @@ const tests = [
       const nm = () => { for (const t of targets) match(t, p); };
       const mm = () => { for (const t of targets) minimatch(t, p); };
       const mc = () => { for (const t of targets) micromatch.isMatch(t, p); };
-      const pm = picomatch(p);
-      const pc = () => { for (const t of targets) pm(t); };
-      return { nm, mm, mc, pc };
+      return { nm, mm, mc };
     },
   },
   {
@@ -144,9 +130,7 @@ const tests = [
       const nm = () => { for (const t of targets) match(t, p); };
       const mm = () => { for (const t of targets) minimatch(t, p); };
       const mc = () => { for (const t of targets) micromatch.isMatch(t, p); };
-      const pm = picomatch(p);
-      const pc = () => { for (const t of targets) pm(t); };
-      return { nm, mm, mc, pc };
+      return { nm, mm, mc };
     },
   },
   {
@@ -157,9 +141,7 @@ const tests = [
       const nm = () => { for (const t of targets) match(t, p); };
       const mm = () => { for (const t of targets) minimatch(t, p); };
       const mc = () => { for (const t of targets) micromatch.isMatch(t, p); };
-      const pm = picomatch(p);
-      const pc = () => { for (const t of targets) pm(t); };
-      return { nm, mm, mc, pc };
+      return { nm, mm, mc };
     },
   },
   {
@@ -170,9 +152,7 @@ const tests = [
       const nm = () => { for (const t of targets) noolmatch(t, p, { nocase: true }); };
       const mm = () => { for (const t of targets) minimatch(t, p, { nocase: true }); };
       const mc = () => { for (const t of targets) micromatch.isMatch(t, p, { nocase: true }); };
-      const pm = picomatch(p, { nocase: true });
-      const pc = () => { for (const t of targets) pm(t); };
-      return { nm, mm, mc, pc };
+      return { nm, mm, mc };
     },
   },
   {
@@ -183,9 +163,7 @@ const tests = [
       const nm = () => { for (const t of targets) match(t, p); };
       const mm = () => { for (const t of targets) minimatch(t, p); };
       const mc = () => { for (const t of targets) micromatch.isMatch(t, p); };
-      const pm = picomatch(p);
-      const pc = () => { for (const t of targets) pm(t); };
-      return { nm, mm, mc, pc };
+      return { nm, mm, mc };
     },
   },
   {
@@ -199,9 +177,7 @@ const tests = [
       const nm = () => { for (const t of targets) match(t, p); };
       const mm = () => { for (const t of targets) minimatch(t, p); };
       const mc = () => { for (const t of targets) micromatch.isMatch(t, p); };
-      const pm = picomatch(p);
-      const pc = () => { for (const t of targets) pm(t); };
-      return { nm, mm, mc, pc };
+      return { nm, mm, mc };
     },
   },
   {
@@ -214,9 +190,7 @@ const tests = [
       const nm = () => { for (const t of paths) match(t, p); };
       const mm = () => { for (const t of paths) minimatch(t, p); };
       const mc = () => { for (const t of paths) micromatch.isMatch(t, p); };
-      const pm = picomatch(p);
-      const pc = () => { for (const t of paths) pm(t); };
-      return { nm, mm, mc, pc };
+      return { nm, mm, mc };
     },
   },
   {
@@ -227,9 +201,7 @@ const tests = [
       const nm = () => { for (const t of targets) match(t, p); };
       const mm = () => { for (const t of targets) minimatch(t, p); };
       const mc = () => { for (const t of targets) micromatch.isMatch(t, p); };
-      const pm = picomatch(p);
-      const pc = () => { for (const t of targets) pm(t); };
-      return { nm, mm, mc, pc };
+      return { nm, mm, mc };
     },
   },
   {
@@ -240,32 +212,28 @@ const tests = [
       const nm = () => { for (const t of targets) match(t, p); };
       const mm = () => { for (const t of targets) minimatch(t, p); };
       const mc = () => { for (const t of targets) micromatch.isMatch(t, p); };
-      const pm = picomatch(p);
-      const pc = () => { for (const t of targets) pm(t); };
-      return { nm, mm, mc, pc };
+      return { nm, mm, mc };
     },
   },
 ];
 
 // --- Runner ---
 
-console.log(`\nnoolmatch vs minimatch vs micromatch vs picomatch benchmark`);
+console.log(`\nnoolmatch vs minimatch vs micromatch benchmark`);
 console.log(`${WARMUP} warmup, ${ITERATIONS} measured iterations\n`);
 
 const results = [];
 
 for (const test of tests) {
-  const { nm, mm, mc, pc } = test.setup();
+  const { nm, mm, mc } = test.setup();
   const noolmatchResult = bench(test.name, () => ({ fn: nm, args: [] }));
   const minimatchResult = bench(test.name, () => ({ fn: mm, args: [] }));
   const micromatchResult = bench(test.name, () => ({ fn: mc, args: [] }));
-  const picomatchResult = bench(test.name, () => ({ fn: pc, args: [] }));
   results.push({
     label: test.name,
     noolmatch: noolmatchResult,
     minimatch: minimatchResult,
     micromatch: micromatchResult,
-    picomatch: picomatchResult,
   });
 }
 
@@ -274,9 +242,7 @@ printTable(results);
 const totalNoolmatch = results.reduce((s, r) => s + r.noolmatch.opsPerSec, 0);
 const totalMinimatch = results.reduce((s, r) => s + r.minimatch.opsPerSec, 0);
 const totalMicromatch = results.reduce((s, r) => s + r.micromatch.opsPerSec, 0);
-const totalPicomatch = results.reduce((s, r) => s + r.picomatch.opsPerSec, 0);
 console.log(`\nOverall aggregate ops/sec:`);
 console.log(`  noolmatch:   ${totalNoolmatch.toLocaleString()}`);
 console.log(`  minimatch:   ${totalMinimatch.toLocaleString()} (vs noolmatch: ${(totalNoolmatch / totalMinimatch).toFixed(1)}x slower)`);
-console.log(`  micromatch:  ${totalMicromatch.toLocaleString()} (vs noolmatch: ${(totalNoolmatch / totalMicromatch).toFixed(1)}x slower)`);
-console.log(`  picomatch:   ${totalPicomatch.toLocaleString()} (vs noolmatch: ${(totalNoolmatch / totalPicomatch).toFixed(1)}x slower)\n`);
+console.log(`  micromatch:  ${totalMicromatch.toLocaleString()} (vs noolmatch: ${(totalNoolmatch / totalMicromatch).toFixed(1)}x slower)\n`);

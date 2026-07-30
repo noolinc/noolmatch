@@ -1,4 +1,4 @@
-intent: Add nool.toml configuration
-knot_id: f67124766d73da8b139b9218f4530c8be076758490963dbaeb1f1d9247416752
-solidified_at: 1785407746412
+intent: Remove picomatch from benchmarks, update README with 5.9x/2.8x performance claims, add star badge
+knot_id: 652c9f66b7ed04403921c3ddfe841077be4c8ed3cdeba18f98882862372a16f7
+solidified_at: 1785408732334
 thread: main
