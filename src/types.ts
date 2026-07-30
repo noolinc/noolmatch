@@ -31,8 +31,6 @@ export type Matcher = {
 
 export interface MatchResult {
   matched: boolean;
-  /** The parts of the pattern that matched */
-  matchedParts?: string[];
   /** Index where match starts (-1 if no match) */
   index: number;
 }

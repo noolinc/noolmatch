@@ -1,78 +1,55 @@
 export function expandBraces(pattern: string): string[] {
   const result: string[] = [];
-  const parts = splitByComma(pattern);
-
-  if (parts.length <= 1) {
-    return [pattern];
-  }
-
-  for (const part of parts) {
-    const trimmed = part.trim();
-    if (!trimmed) continue;
-
-    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
-      const inner = trimmed.slice(1, -1);
-      const expanded = expandBracesInner(inner);
-      for (const exp of expanded) {
-        result.push(exp);
-      }
-    } else {
-      result.push(trimmed);
-    }
-  }
-
-  return result.length > 0 ? result : [pattern];
-}
-
-function expandBracesInner(pattern: string): string[] {
-  const result: string[] = [];
   let depth = 0;
   let current = '';
+  let hasBrace = false;
 
   for (const ch of pattern) {
     if (ch === '{') {
+      if (depth === 0) hasBrace = true;
       depth++;
       current += ch;
     } else if (ch === '}') {
       depth--;
       current += ch;
     } else if (ch === ',' && depth === 0) {
-      const expanded = expandBraces(current.trim());
-      result.push(...expanded);
+      result.push(current);
       current = '';
     } else {
       current += ch;
     }
   }
+  if (current) result.push(current);
 
-  if (current) {
-    const expanded = expandBraces(current.trim());
-    result.push(...expanded);
+  if (!hasBrace) return [pattern];
+
+  const expanded: string[] = [];
+  for (const part of result) {
+    if (part.startsWith('{') && part.endsWith('}')) {
+      const inner = part.slice(1, -1);
+      const alts = splitAlternatives(inner);
+      for (const alt of alts) {
+        const subExpanded = expandBraces(alt);
+        expanded.push(...subExpanded);
+      }
+    } else {
+      expanded.push(part);
+    }
   }
 
-  return result;
+  return expanded.length > 0 ? expanded : [pattern];
 }
 
-function splitByComma(pattern: string): string[] {
+function splitAlternatives(s: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let current = '';
-
-  for (const ch of pattern) {
-    if (ch === '{') {
-      depth++;
-      current += ch;
-    } else if (ch === '}') {
-      depth--;
-      current += ch;
-    } else if (ch === ',' && depth === 0) {
-      parts.push(current);
-      current = '';
-    } else {
-      current += ch;
-    }
+  for (const ch of s) {
+    if (ch === '{') { depth++; current += ch; }
+    else if (ch === '}') { depth--; current += ch; }
+    else if (ch === '|' && depth === 0) { parts.push(current); current = ''; }
+    else { current += ch; }
   }
-
   if (current) parts.push(current);
   return parts;
 }
