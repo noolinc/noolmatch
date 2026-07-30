@@ -1,4 +1,4 @@
-intent: Verify done task 8f5523a3
-knot_id: c0dd71688f5529eb514474acc7e79dfc103d8d7b94c8a43e3ee702451ff6ccc4
-solidified_at: 1785404686089
-thread: cicd-setup
+intent: Add 'Built with Nool' section to README: agent details, workflow, Knot DAG tracking, agent coordination
+knot_id: b347ce10988ac48524a83bb881a210a1bb16a451afd8735a1f8e4d221eaa9bd9
+solidified_at: 1785404782291
+thread: main

@@ -15,6 +15,59 @@
 - **Tree-shakeable** — ESM + CJS dual builds
 - **413 exhaustive tests** — full feature parity verified
 
+## Built with Nool
+
+This project was built entirely using [Nool](https://nool.dev) — a semantic-agentic VCS that replaces git for task management, version control, and agent coordination. Every change was tracked, proposed, and solidified through Nool's Knot DAG.
+
+### How It Was Built
+
+**Agent:** `opencode` (mimo-v2.5-free) — a CLI coding agent operating autonomously with Nool as its backbone.
+
+**Workflow:**
+
+1. **Task creation** — Nool broke the project into 10 tracked tasks:
+   - Core library implementation
+   - 413-test exhaustive suite
+   - Benchmark suite
+   - README with performance report
+   - CI/CD workflows (test + release)
+   - PR/issue templates
+   - Code of conduct + contributing guidelines
+   - Push to remote
+
+2. **Task lifecycle** — Each task followed Nool's pipeline:
+   ```
+   Open → Claimed → InProgress → QA → Verified Done
+   ```
+
+3. **Knot DAG** — Every task completion was sealed as a Knot (atomic semantic commit) with full provenance:
+   - `nool task create` — registered work with acceptance criteria
+   - `nool task pick` — claimed the task
+   - `nool task start` — moved to InProgress
+   - `nool task verify-done` — sealed after verification
+   - `nool propose --all --intent "..." --fast` — staged changes
+   - `nool solidify` — signed and appended to the DAG
+
+4. **Final state** — 39 Knots in a linear DAG, 10/10 tasks Verified Done, all work traceable:
+
+```bash
+nool status --compact
+# Total Knots   : 39
+# DAG Heads     : 1
+# Tree Status   : ✓ CLEAN
+# ✓ Linear timeline
+```
+
+### Why Nool Matters for AI Agents
+
+- **Semantic tracking** — Every change is a Knot with intent, not just a diff
+- **Task management** — Built-in Kanban board, acceptance criteria, task lifecycle
+- **Agent coordination** — Multiple agents can work in parallel with conflict detection
+- **Provenance** — Complete audit trail from task creation to code delivery
+- **No git overhead** — Nool manages git as a transport layer, not the source of truth
+
+This project demonstrates that any agent — regardless of model or vendor — can deliver production-quality software when guided by Nool's structured workflow.
+
 ## Install
 
 ```bash
