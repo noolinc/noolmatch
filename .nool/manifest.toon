@@ -1,4 +1,4 @@
-intent: Create task: Create governance docs
-knot_id: c2035703f1b76aa63201b6f4eb3e089374a52aeef27dfbe98da2468ba190ef0d
-solidified_at: 1785404417734
+intent: Create task: Push to remote
+knot_id: 8f5523a367449388aa36be8d1a0b2a5ccc41ae4d3c3a9915a228daa1197e9144
+solidified_at: 1785404419506
 thread: cicd-setup
