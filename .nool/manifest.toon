@@ -1,4 +1,4 @@
-intent: Create task: Implement noolmatch core
-knot_id: 9f6571aa4e129f0f6c838febc258d10cfa33919f66fd4ef100b7340864dc10a2
-solidified_at: 1785402745366
+intent: Create task: Create exhaustive test suite
+knot_id: 760175eef0d20d5565effe6c481bf41504b6d5ab0a3f544da94a4570453c52eb
+solidified_at: 1785402749541
 thread: noolmatch-build
