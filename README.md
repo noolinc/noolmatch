@@ -20,7 +20,7 @@
 ## Why noolmatch?
 
 - **Drop-in replacement** — same API as minimatch
-- **5.6x faster** on average, up to **21x** for extglob patterns
+- **5.6x faster** than minimatch, **2.7x faster** than micromatch
 - **Zero dependencies** — pure TypeScript, minimal bundle size
 - **Tree-shakeable** — ESM + CJS dual builds
 - **413 exhaustive tests** — full feature parity verified
@@ -229,22 +229,22 @@ The API is identical. Simply change the import.
 
 > Measured on Node.js 22.x, 5,000 iterations per pattern
 
-| Pattern | noolmatch (ops/s) | minimatch (ops/s) | Speedup |
-|---------|-------------------|-------------------|---------|
-| Simple exact match | 713,615 | 249,597 | **2.9x** |
-| Single star (`*.js`) | 434,001 | 150,045 | **2.9x** |
-| Double star (`**/*.js`) | 532,751 | 121,903 | **4.4x** |
-| Globstar directory (`src/**/test`) | 418,057 | 92,812 | **4.5x** |
-| Extglob (`+(foo\|bar)`) | 764,561 | 36,354 | **21.0x** |
-| Brace expansion (`*.{js,ts}`) | 780,139 | 58,645 | **13.3x** |
-| Case insensitive (`*.JS` nocase) | 422,913 | 131,963 | **3.2x** |
-| Negation (`!*.min.js`) | 534,381 | 98,392 | **5.4x** |
-| Complex (`src/**/*.{js,ts}`) | 338,752 | 25,059 | **13.5x** |
-| Large file list (1k paths) | 1,403 | 151 | **9.3x** |
-| No match (fast reject) | 716,622 | 81,107 | **8.8x** |
-| Character class (`[a-z]+.js`) | 735,231 | 89,916 | **8.2x** |
+| Pattern | noolmatch | minimatch | micromatch | vs minimatch | vs micromatch |
+|---------|-----------|-----------|------------|--------------|---------------|
+| Simple exact match | 819K | 244K | 378K | **3.4x** | **2.2x** |
+| Single star (`*.js`) | 459K | 145K | 514K | **3.2x** | 0.9x |
+| Double star (`**/*.js`) | 513K | 126K | 363K | **4.1x** | **1.4x** |
+| Globstar (`src/**/test`) | 408K | 90K | 87K | **4.6x** | **4.7x** |
+| Extglob (`+(foo\|bar)`) | 660K | 37K | 83K | **17.9x** | **8.0x** |
+| Brace (`*.{js,ts}`) | 799K | 59K | 89K | **13.5x** | **8.9x** |
+| Case insensitive | 396K | 151K | 474K | **2.6x** | 0.8x |
+| Negation (`!*.min.js`) | 793K | 102K | 120K | **7.8x** | **6.6x** |
+| Complex (`src/**/*.{js,ts}`) | 343K | 25K | 52K | **13.8x** | **6.6x** |
+| Large file list (1k) | 1.4K | 149 | 350 | **9.2x** | **3.9x** |
+| No match (fast reject) | 637K | 83K | 112K | **7.7x** | **5.7x** |
+| Character class (`[a-z]+.js`) | 632K | 91K | 107K | **6.9x** | **5.9x** |
 
-**Aggregate:** noolmatch 6,392,426 ops/s vs minimatch 1,135,944 ops/s — **5.6x faster**
+**Aggregate:** noolmatch **6.5M** ops/s vs minimatch 1.2M (**5.6x faster**) vs micromatch 2.4M (**2.7x faster**)
 
 ### Why is noolmatch faster?
 

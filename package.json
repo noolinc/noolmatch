@@ -43,10 +43,11 @@
   "author": "noolmatch contributors",
   "license": "MIT",
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "esbuild": "^0.24.0",
+    "micromatch": "^4.0.8",
     "minimatch": "^10.0.1",
-    "typescript": "^5.6.0",
-    "@types/node": "^22.0.0"
+    "typescript": "^5.6.0"
   },
   "engines": {
     "node": ">=18"
