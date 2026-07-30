@@ -1,4 +1,4 @@
-intent: Verify done task 8965e6cb
-knot_id: 868aee7d8f1c2b46b0b444ab187a7f844961937f4bc015385f9e66c502ff5edb
-solidified_at: 1785404191674
-thread: noolmatch-build
+intent: Add comprehensive README with performance report, API docs, migration guide, and contributing guidelines
+knot_id: 7463c1b4c13500cc6745bba8ff0bd5919fbf8f2b23000ccefc9b1afcaa8785b3
+solidified_at: 1785404196513
+thread: main
