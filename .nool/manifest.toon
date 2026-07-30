@@ -1,4 +1,4 @@
-intent: Create task: Setup GitHub CI workflow
-knot_id: 1bd50533578ef1019616e3eea2ca2ca53dc6e14725dd9e3afcbe77c34f608cbe
-solidified_at: 1785404414967
+intent: Create task: Setup release workflow
+knot_id: 34ed32dde6c7df27b09bc988bb5cd59feccf696cededd098944ed05c7c756741
+solidified_at: 1785404415840
 thread: cicd-setup
