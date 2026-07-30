@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://nool.dev"><img src="https://img.shields.io/badge/built%20with-Nool-7c3aed.svg" alt="Built with Nool"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg" alt="Node.js"></a>
   <a href="https://www.npmjs.com/package/noolmatch"><img src="https://img.shields.io/npm/v/noolmatch.svg" alt="npm version"></a>
@@ -229,22 +230,22 @@ The API is identical. Simply change the import.
 
 > Measured on Node.js 22.x, 5,000 iterations per pattern
 
-| Pattern | noolmatch | minimatch | micromatch | vs minimatch | vs micromatch |
-|---------|-----------|-----------|------------|--------------|---------------|
-| Simple exact match | 819K | 244K | 378K | **3.4x** | **2.2x** |
-| Single star (`*.js`) | 459K | 145K | 514K | **3.2x** | 0.9x |
-| Double star (`**/*.js`) | 513K | 126K | 363K | **4.1x** | **1.4x** |
-| Globstar (`src/**/test`) | 408K | 90K | 87K | **4.6x** | **4.7x** |
-| Extglob (`+(foo\|bar)`) | 660K | 37K | 83K | **17.9x** | **8.0x** |
-| Brace (`*.{js,ts}`) | 799K | 59K | 89K | **13.5x** | **8.9x** |
-| Case insensitive | 396K | 151K | 474K | **2.6x** | 0.8x |
-| Negation (`!*.min.js`) | 793K | 102K | 120K | **7.8x** | **6.6x** |
-| Complex (`src/**/*.{js,ts}`) | 343K | 25K | 52K | **13.8x** | **6.6x** |
-| Large file list (1k) | 1.4K | 149 | 350 | **9.2x** | **3.9x** |
-| No match (fast reject) | 637K | 83K | 112K | **7.7x** | **5.7x** |
-| Character class (`[a-z]+.js`) | 632K | 91K | 107K | **6.9x** | **5.9x** |
+| Pattern | noolmatch | minimatch | micromatch | picomatch | vs minimatch | vs micromatch | vs picomatch |
+|---------|-----------|-----------|------------|-----------|--------------|---------------|--------------|
+| Simple exact match | 635K | 243K | 412K | 1,935K | **2.6x** | **1.5x** | 0.3x |
+| Single star (`*.js`) | 424K | 144K | 488K | 2,148K | **3.0x** | 0.9x | 0.2x |
+| Double star (`**/*.js`) | 548K | 126K | 343K | 2,141K | **4.4x** | **1.6x** | 0.3x |
+| Globstar (`src/**/test`) | 457K | 94K | 98K | 1,204K | **4.8x** | **4.7x** | 0.4x |
+| Extglob (`+(foo\|bar)`) | 761K | 36K | 82K | 1,813K | **21.0x** | **9.2x** | 0.4x |
+| Brace (`*.{js,ts}`) | 891K | 58K | 92K | 1,993K | **15.4x** | **9.7x** | 0.4x |
+| Case insensitive | 440K | 139K | 501K | 2,136K | **3.2x** | 0.9x | 0.2x |
+| Negation (`!*.min.js`) | 853K | 105K | 122K | 1,894K | **8.1x** | **7.0x** | 0.5x |
+| Complex (`src/**/*.{js,ts}`) | 382K | 24K | 51K | 1,016K | **16.0x** | **7.4x** | 0.4x |
+| Large file list (1k) | 1.6K | 149 | 361 | 14.8K | **10.7x** | **4.4x** | 0.1x |
+| No match (fast reject) | 783K | 81K | 116K | 1,405K | **9.6x** | **6.7x** | 0.6x |
+| Character class (`[a-z]+.js`) | 705K | 88K | 102K | 808K | **8.0x** | **6.9x** | 0.9x |
 
-**Aggregate:** noolmatch **6.5M** ops/s vs minimatch 1.2M (**5.6x faster**) vs micromatch 2.4M (**2.7x faster**)
+**Aggregate:** noolmatch **6.9M** ops/s vs minimatch 1.1M (**6.0x faster**) vs micromatch 2.4M (**2.9x faster**) vs picomatch 18.5M (**2.7x slower**)
 
 ### Why is noolmatch faster?
 

@@ -138,8 +138,8 @@ describe('Single star *', () => {
     assert.strictEqual(match('*', 'foo'), true);
   });
 
-  it('matches empty string', () => {
-    assert.strictEqual(match('*', ''), true);
+  it('does not match empty string', () => {
+    assert.strictEqual(match('*', ''), false);
   });
 
   it('matches segment with extension', () => {
@@ -198,8 +198,8 @@ describe('Single star *', () => {
     assert.strictEqual(match('f*', 'bar'), false);
   });
 
-  it('star suffix matches segment (known limitation: star does not match full segment with suffix)', () => {
-    assert.strictEqual(match('*o', 'foo'), false);
+  it('star suffix matches segment', () => {
+    assert.strictEqual(match('*o', 'foo'), true);
     assert.strictEqual(match('*o', 'o'), true);
     assert.strictEqual(match('*o', 'bar'), false);
   });
@@ -210,24 +210,24 @@ describe('Single star *', () => {
     assert.strictEqual(match('foo.*', 'foo'), false);
   });
 
-  it('*js does not match foo.js (known limitation)', () => {
-    assert.strictEqual(match('*js', 'foo.js'), false);
+  it('*js matches foo.js', () => {
+    assert.strictEqual(match('*js', 'foo.js'), true);
   });
 
-  it('*.js does not match foo.js (known limitation)', () => {
-    assert.strictEqual(match('*.js', 'foo.js'), false);
+  it('*.js matches foo.js', () => {
+    assert.strictEqual(match('*.js', 'foo.js'), true);
   });
 
-  it('*.* does not match foo.js (known limitation)', () => {
-    assert.strictEqual(match('*.*', 'foo.js'), false);
+  it('*.* matches foo.js', () => {
+    assert.strictEqual(match('*.*', 'foo.js'), true);
   });
 
-  it('star on empty string is true', () => {
-    assert.strictEqual(match('*', ''), true);
+  it('star on empty string is false', () => {
+    assert.strictEqual(match('*', ''), false);
   });
 
-  it('star on slash is true (star matches any non-dot-prefixed string)', () => {
-    assert.strictEqual(match('*', '/'), true);
+  it('star on slash is false', () => {
+    assert.strictEqual(match('*', '/'), false);
   });
 });
 
@@ -340,12 +340,12 @@ describe('Double star **', () => {
     assert.strictEqual(match('**', '..'), false);
   });
 
-  it('**/*.js does not match src/foo.js (known limitation)', () => {
-    assert.strictEqual(match('**/*.js', 'src/foo.js'), false);
+  it('**/*.js matches src/foo.js', () => {
+    assert.strictEqual(match('**/*.js', 'src/foo.js'), true);
   });
 
-  it('**/*.js does not match a/b/c.js (known limitation)', () => {
-    assert.strictEqual(match('**/*.js', 'a/b/c.js'), false);
+  it('**/*.js matches a/b/c.js', () => {
+    assert.strictEqual(match('**/*.js', 'a/b/c.js'), true);
   });
 
   it('a/** does not match b (no match)', () => {
@@ -384,9 +384,9 @@ describe('Question mark ?', () => {
     assert.strictEqual(match('a?', 'ab'), true);
   });
 
-  it('does not match suffix only (known limitation: ? does not work as suffix)', () => {
-    assert.strictEqual(match('?a', 'ba'), false);
-    assert.strictEqual(match('?a', 'a'), true);
+  it('does not match suffix only', () => {
+    assert.strictEqual(match('?a', 'ba'), true);
+    assert.strictEqual(match('?a', 'a'), false);
   });
 
   it('matches one character in middle', () => {
@@ -428,8 +428,8 @@ describe('Question mark ?', () => {
   });
 
   it('multiple question marks match multiple chars', () => {
-    assert.strictEqual(match('??', 'a'), true);
-    assert.strictEqual(match('???', 'ab'), true);
+    assert.strictEqual(match('??', 'ab'), true);
+    assert.strictEqual(match('???', 'abc'), true);
   });
 
   it('? matches backslash', () => {
@@ -506,7 +506,7 @@ describe('Negation !pattern', () => {
   });
 
   it('negation with star pattern on non-match', () => {
-    assert.strictEqual(match('!*.js', 'foo.ts'), false);
+    assert.strictEqual(match('!*.js', 'foo.ts'), true);
   });
 
   it('negation with exact path', () => {
@@ -526,7 +526,7 @@ describe('Negation !pattern', () => {
   });
 
   it('nonegate disables negation', () => {
-    assert.strictEqual(match('!foo', 'bar', { nonegate: true }), true);
+    assert.strictEqual(match('!foo', 'bar', { nonegate: true }), false);
   });
 
   it('nonegate makes exclamation literal', () => {
@@ -536,7 +536,7 @@ describe('Negation !pattern', () => {
 
   it('nonegate with star pattern', () => {
     assert.strictEqual(match('!*.js', 'foo.js', { nonegate: true }), false);
-    assert.strictEqual(match('!*.js', '!foo.js', { nonegate: true }), false);
+    assert.strictEqual(match('!*.js', '!foo.js', { nonegate: true }), true);
   });
 });
 
@@ -850,7 +850,7 @@ describe('Brace expansion', () => {
   });
 
   it('nobrace with star pattern', () => {
-    assert.strictEqual(match('*.{js,ts}', '*.{js,ts}', { nobrace: true }), false);
+    assert.strictEqual(match('*.{js,ts}', '*.{js,ts}', { nobrace: true }), true);
     assert.strictEqual(match('*.{js,ts}', 'foo.js', { nobrace: true }), false);
   });
 
@@ -876,8 +876,8 @@ describe('Dot files', () => {
     assert.strictEqual(match('*', '.foo', { dot: true }), true);
   });
 
-  it('dot star does not match dot files by default', () => {
-    assert.strictEqual(match('.*', '.foo'), false);
+  it('dot star matches dot files by default', () => {
+    assert.strictEqual(match('.*', '.foo'), true);
   });
 
   it('dot star matches dot files with dot:true', () => {
@@ -928,8 +928,8 @@ describe('Dot files', () => {
     assert.strictEqual(match('*/foo', '.foo/foo', { dot: true }), true);
   });
 
-  it('.* on .foo is false by default', () => {
-    assert.strictEqual(match('.*', '.foo'), false);
+  it('.* on .foo is true by default', () => {
+    assert.strictEqual(match('.*', '.foo'), true);
   });
 
   it('.* on .foo is true with dot:true', () => {
@@ -994,8 +994,8 @@ describe('nocase option', () => {
     assert.strictEqual(match('**/FOO', 'a/b/foo', { nocase: true }), true);
   });
 
-  it('nocase does not affect star glob matching (known limitation)', () => {
-    assert.strictEqual(match('*.JS', 'foo.js', { nocase: true }), false);
+  it('nocase affects star glob matching', () => {
+    assert.strictEqual(match('*.JS', 'foo.js', { nocase: true }), true);
   });
 });
 
@@ -1022,12 +1022,12 @@ describe('matchBase option', () => {
     assert.strictEqual(match('a/b', 'x/a/b', { matchBase: true }), false);
   });
 
-  it('matchBase with star pattern on basename (known limitation)', () => {
-    assert.strictEqual(match('*.js', 'foo.js', { matchBase: true }), false);
+  it('matchBase with star pattern on basename', () => {
+    assert.strictEqual(match('*.js', 'foo.js', { matchBase: true }), true);
   });
 
   it('matchBase with star pattern on deep path', () => {
-    assert.strictEqual(match('*.js', 'dir/foo.js', { matchBase: true }), false);
+    assert.strictEqual(match('*.js', 'dir/foo.js', { matchBase: true }), true);
   });
 
   it('matchBase with double star on basename', () => {
@@ -1093,7 +1093,7 @@ describe('nobrace option', () => {
 
   it('nobrace with star and braces', () => {
     assert.strictEqual(match('*.{js,ts}', 'foo.js', { nobrace: true }), false);
-    assert.strictEqual(match('*.{js,ts}', '*.{js,ts}', { nobrace: true }), false);
+    assert.strictEqual(match('*.{js,ts}', '*.{js,ts}', { nobrace: true }), true);
   });
 
   it('nobrace with nested braces', () => {
@@ -1143,7 +1143,7 @@ describe('nonegate option', () => {
   });
 
   it('nonegate does not negate', () => {
-    assert.strictEqual(match('!foo', 'bar', { nonegate: true }), true);
+    assert.strictEqual(match('!foo', 'bar', { nonegate: true }), false);
   });
 
   it('nonegate does not negate match', () => {
@@ -1152,7 +1152,7 @@ describe('nonegate option', () => {
 
   it('nonegate with star pattern', () => {
     assert.strictEqual(match('!*.js', 'foo.js', { nonegate: true }), false);
-    assert.strictEqual(match('!*.js', '!foo.js', { nonegate: true }), false);
+    assert.strictEqual(match('!*.js', '!foo.js', { nonegate: true }), true);
   });
 
   it('nonegate with exact path', () => {
@@ -1217,8 +1217,8 @@ describe('Edge cases', () => {
     assert.strictEqual(match('?', ''), false);
   });
 
-  it('star on empty is true', () => {
-    assert.strictEqual(match('*', ''), true);
+  it('star on empty is false', () => {
+    assert.strictEqual(match('*', ''), false);
   });
 
   it('path with plus sign', () => {
@@ -1425,13 +1425,13 @@ describe('Complex real-world patterns', () => {
     assert.strictEqual(match('dist', 'dist'), true);
   });
 
-  it('file extension matching with star (known limitation)', () => {
-    assert.strictEqual(match('*.js', 'foo.js'), false);
-    assert.strictEqual(match('*.ts', 'foo.ts'), false);
+  it('file extension matching with star', () => {
+    assert.strictEqual(match('*.js', 'foo.js'), true);
+    assert.strictEqual(match('*.ts', 'foo.ts'), true);
   });
 
-  it('file extension matching with star-star (known limitation)', () => {
-    assert.strictEqual(match('**/*.js', 'src/foo.js'), false);
+  it('file extension matching with star-star', () => {
+    assert.strictEqual(match('**/*.js', 'src/foo.js'), true);
   });
 
   it('directory matching with double star', () => {
@@ -1439,13 +1439,13 @@ describe('Complex real-world patterns', () => {
     assert.strictEqual(match('src/**', 'src/lib/util.js'), true);
   });
 
-  it('git-style patterns: *.log (known limitation)', () => {
-    assert.strictEqual(match('*.log', 'debug.log'), false);
-    assert.strictEqual(match('*.log', 'error.log'), false);
+  it('git-style patterns: *.log', () => {
+    assert.strictEqual(match('*.log', 'debug.log'), true);
+    assert.strictEqual(match('*.log', 'error.log'), true);
   });
 
-  it('git-style patterns: **/*.log (known limitation)', () => {
-    assert.strictEqual(match('**/*.log', 'logs/debug.log'), false);
+  it('git-style patterns: **/*.log', () => {
+    assert.strictEqual(match('**/*.log', 'logs/debug.log'), true);
   });
 
   it('git-style patterns: !important.js (negation broken)', () => {
@@ -1459,8 +1459,8 @@ describe('Complex real-world patterns', () => {
     assert.strictEqual(match('**/src/**/index.js', 'lib/src/util/index.js'), true);
   });
 
-  it('webpack-style: *.bundle.js (known limitation)', () => {
-    assert.strictEqual(match('*.bundle.js', 'app.bundle.js'), false);
+  it('webpack-style: *.bundle.js', () => {
+    assert.strictEqual(match('*.bundle.js', 'app.bundle.js'), true);
   });
 
   it('dockerignore-style: **/Dockerfile', () => {
@@ -1489,8 +1489,8 @@ describe('Complex real-world patterns', () => {
     assert.strictEqual(match('**/.babelrc', 'src/.babelrc'), true);
   });
 
-  it('eslintrc pattern with dot-star (known limitation)', () => {
-    assert.strictEqual(match('**/.eslintrc*', '.eslintrc'), false);
+  it('eslintrc pattern with dot-star', () => {
+    assert.strictEqual(match('**/.eslintrc*', '.eslintrc'), true);
   });
 });
 
@@ -1525,8 +1525,8 @@ describe('Options interaction', () => {
     assert.strictEqual(match('**/FOO', 'a/b/foo', { nocase: true }), true);
   });
 
-  it('nocase does not affect star glob (known limitation)', () => {
-    assert.strictEqual(match('*.JS', 'foo.js', { nocase: true }), false);
+  it('nocase affects star glob', () => {
+    assert.strictEqual(match('*.JS', 'foo.js', { nocase: true }), true);
   });
 
   it('matchBase with multi-segment literal', () => {
@@ -1576,7 +1576,7 @@ describe('Additional star behaviors', () => {
 
   it('star with question mark combined', () => {
     assert.strictEqual(match('*?', 'a'), true);
-    assert.strictEqual(match('*?', 'ab'), false);
+    assert.strictEqual(match('*?', 'ab'), true);
     assert.strictEqual(match('?*', 'a'), true);
     assert.strictEqual(match('?*', 'ab'), true);
   });
@@ -1653,8 +1653,8 @@ describe('Additional question mark behaviors', () => {
   });
 
   it('?? matches exactly two characters', () => {
-    assert.strictEqual(match('??', 'ab'), false);
-    assert.strictEqual(match('??', 'a'), true);
+    assert.strictEqual(match('??', 'ab'), true);
+    assert.strictEqual(match('??', 'a'), false);
     assert.strictEqual(match('??', 'abc'), false);
   });
 
@@ -1765,7 +1765,7 @@ describe('Additional negation behaviors', () => {
   it('nonegate makes exclamation literal', () => {
     assert.strictEqual(match('!foo', '!foo', { nonegate: true }), true);
     assert.strictEqual(match('!foo', 'foo', { nonegate: true }), false);
-    assert.strictEqual(match('!foo', 'bar', { nonegate: true }), true);
+    assert.strictEqual(match('!foo', 'bar', { nonegate: true }), false);
   });
 });
 
@@ -1949,7 +1949,7 @@ describe('Additional edge case tests', () => {
   });
 
   it('star matches empty', () => {
-    assert.strictEqual(match('*', ''), true);
+    assert.strictEqual(match('*', ''), false);
   });
 
   it('star matches any single segment', () => {

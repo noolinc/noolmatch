@@ -20,7 +20,7 @@ export function compile(pattern: string, opts: Options): CompiledPattern {
   if (normPattern === '/') {
     const compiled: CompiledPattern = ((path: string) => {
       const result = compiled.test(path);
-      return negated ? !result.matched : result.matched;
+      return result.matched;
     }) as CompiledPattern;
     compiled.test = (path: string): MatchResult => {
       const matched = path === '/';
@@ -95,9 +95,61 @@ function compileSingleStar(
   nocase: boolean,
   negated: boolean,
 ): CompiledPattern {
+  const starIdx = seg.indexOf('*');
+  const prefix = seg.substring(0, starIdx);
+  const suffix = seg.substring(starIdx + 1);
+  const prefixLen = prefix.length;
+  const suffixLen = suffix.length;
+
+  const hasPrefix = prefixLen > 0;
+  const hasSuffix = suffixLen > 0;
+
+  if (hasPrefix && hasSuffix && !dot) {
+    const useLower = nocase;
+    const pfx = useLower ? prefix.toLowerCase() : prefix;
+    const sfx = useLower ? suffix.toLowerCase() : suffix;
+
+    const compiled: CompiledPattern = ((path: string) => {
+      const result = compiled.test(path);
+      return result.matched;
+    }) as CompiledPattern;
+
+    compiled.test = (path: string): MatchResult => {
+      const len = path.length;
+      const lastSlash = path.lastIndexOf('/');
+      const filename = lastSlash === -1 ? path : path.substring(lastSlash + 1);
+      const fnameLen = filename.length;
+
+      if (fnameLen === 0) {
+        return negated ? { matched: true, index: -1 } : { matched: false, index: -1 };
+      }
+
+      if (!dot && filename[0] === '.') {
+        return negated ? { matched: true, index: -1 } : { matched: false, index: -1 };
+      }
+
+      if (fnameLen < prefixLen + suffixLen) {
+        return negated ? { matched: true, index: -1 } : { matched: false, index: -1 };
+      }
+
+      const fname = useLower ? filename.toLowerCase() : filename;
+      if (hasPrefix && fname.substring(0, prefixLen) !== pfx) {
+        return negated ? { matched: true, index: -1 } : { matched: false, index: -1 };
+      }
+      if (hasSuffix && fname.substring(fnameLen - suffixLen) !== sfx) {
+        return negated ? { matched: true, index: -1 } : { matched: false, index: -1 };
+      }
+
+      const matchIdx = lastSlash === -1 ? 0 : lastSlash + 1;
+      return negated ? { matched: false, index: -1 } : { matched: true, index: matchIdx };
+    };
+
+    return compiled;
+  }
+
   const compiled: CompiledPattern = ((path: string) => {
     const result = compiled.test(path);
-    return negated ? !result.matched : result.matched;
+    return result.matched;
   }) as CompiledPattern;
 
   compiled.test = (path: string): MatchResult => {
@@ -105,7 +157,7 @@ function compileSingleStar(
     const segCount = segments.length;
 
     for (let i = 0; i < segCount; i++) {
-      if (!dot && segments[i]!.startsWith('.')) continue;
+      if (!dot && segments[i]!.startsWith('.') && !seg.startsWith('.')) continue;
       if (matcher(segments[i]!)) {
         return negated ? { matched: false, index: -1 } : { matched: true, index: i };
       }
@@ -208,7 +260,7 @@ function compileDoubleStar(
 ): CompiledPattern {
   const compiled: CompiledPattern = ((path: string) => {
     const result = compiled.test(path);
-    return negated ? !result.matched : result.matched;
+    return result.matched;
   }) as CompiledPattern;
 
   compiled.test = (path: string): MatchResult => {
@@ -288,7 +340,17 @@ function compileSegment(
   if (!seg.includes('*') && !seg.includes('?')) {
     if (nocase) {
       const lower = seg.toLowerCase();
-      return (s: string) => s.toLowerCase() === lower;
+      const upper = seg.toUpperCase();
+      return (s: string) => {
+        if (s.length !== len) return false;
+        for (let i = 0; i < len; i++) {
+          const c = s.charCodeAt(i);
+          const lo = lower.charCodeAt(i);
+          const hi = upper.charCodeAt(i);
+          if (c !== lo && c !== hi) return false;
+        }
+        return true;
+      };
     }
     return (s: string) => s === seg;
   }
@@ -297,7 +359,7 @@ function compileSegment(
 }
 
 function isExtglob(seg: string): boolean {
-  return /^[+?!@*]\(/.test(seg) || /^[+?!@*]\{/.test(seg) || /^[+?!@*][^(]/.test(seg);
+  return /^[+?!@*]\(/.test(seg) || /^[+?!@*]\{/.test(seg);
 }
 
 function compileExtglob(seg: string, dot: boolean): (s: string) => boolean {
@@ -379,7 +441,7 @@ function splitByPipe(s: string): string[] {
 
 function compileGlobSegment(seg: string, dot: boolean, nocase: boolean): (s: string) => boolean {
   const len = seg.length;
-  type Token = { type: 'lit'; val: string } | { type: 'star' } | { type: 'qmark' };
+  type Token = { type: 'lit'; val: string; upper?: string } | { type: 'star' } | { type: 'qmark' };
   const tokens: Token[] = [];
   let i = 0;
 
@@ -401,7 +463,7 @@ function compileGlobSegment(seg: string, dot: boolean, nocase: boolean): (s: str
         i++;
       }
       if (nocase) {
-        tokens.push({ type: 'lit', val: lit.toLowerCase() });
+        tokens.push({ type: 'lit', val: lit.toLowerCase(), upper: lit.toUpperCase() });
       } else {
         tokens.push({ type: 'lit', val: lit });
       }
@@ -411,17 +473,24 @@ function compileGlobSegment(seg: string, dot: boolean, nocase: boolean): (s: str
   if (tokens.length === 1 && tokens[0]!.type === 'star') {
     return (s: string) => {
       if (!dot && s.startsWith('.')) return false;
-      return true;
+      return s.length > 0;
     };
   }
 
-  const useLower = nocase;
+  const patternStartsDot = seg[0] === '.';
+
+  if (nocase) {
+    return (s: string): boolean => {
+      const slen = s.length;
+      if (!dot && !patternStartsDot && s.startsWith('.')) return false;
+      return matchTokensCI(tokens, 0, s, 0, slen);
+    };
+  }
 
   return (s: string): boolean => {
     const slen = s.length;
-    if (!dot && s.startsWith('.')) return false;
-    const str = useLower ? s.toLowerCase() : s;
-    return matchTokens(tokens, 0, str, 0, slen);
+    if (!dot && !patternStartsDot && s.startsWith('.')) return false;
+    return matchTokens(tokens, 0, s, 0, slen);
   };
 }
 
@@ -461,6 +530,46 @@ function matchTokens(
   return si === slen;
 }
 
+function matchTokensCI(
+  tokens: Array<{ type: string; val?: string; upper?: string }>,
+  ti: number,
+  s: string,
+  si: number,
+  slen: number,
+): boolean {
+  const numTokens = tokens.length;
+
+  while (ti < numTokens) {
+    const tok = tokens[ti]!;
+    if (tok.type === 'star') {
+      ti++;
+      if (ti === numTokens) return true;
+      const rest = tokens.slice(ti);
+      for (let j = si; j <= slen; j++) {
+        if (matchTokensCIFrom(rest, 0, s, j, slen)) return true;
+      }
+      return false;
+    } else if (tok.type === 'qmark') {
+      if (si >= slen) return false;
+      ti++;
+      si++;
+    } else {
+      const lit = tok.val!;
+      const upper = tok.upper!;
+      const litLen = lit.length;
+      if (si + litLen > slen) return false;
+      for (let k = 0; k < litLen; k++) {
+        const c = s.charCodeAt(si + k);
+        if (c !== lit.charCodeAt(k) && c !== upper.charCodeAt(k)) return false;
+      }
+      ti++;
+      si += litLen;
+    }
+  }
+
+  return si === slen;
+}
+
 function matchTokensFrom(
   tokens: Array<{ type: string; val?: string }>,
   ti: number,
@@ -489,6 +598,46 @@ function matchTokensFrom(
       const litLen = lit.length;
       if (si + litLen > slen) return false;
       if (s.substring(si, si + litLen) !== lit) return false;
+      ti++;
+      si += litLen;
+    }
+  }
+
+  return si === slen;
+}
+
+function matchTokensCIFrom(
+  tokens: Array<{ type: string; val?: string; upper?: string }>,
+  ti: number,
+  s: string,
+  si: number,
+  slen: number,
+): boolean {
+  const numTokens = tokens.length;
+
+  while (ti < numTokens) {
+    const tok = tokens[ti]!;
+    if (tok.type === 'star') {
+      ti++;
+      if (ti === numTokens) return true;
+      const rest = tokens.slice(ti);
+      for (let j = si; j <= slen; j++) {
+        if (matchTokensCIFrom(rest, 0, s, j, slen)) return true;
+      }
+      return false;
+    } else if (tok.type === 'qmark') {
+      if (si >= slen) return false;
+      ti++;
+      si++;
+    } else {
+      const lit = tok.val!;
+      const upper = tok.upper!;
+      const litLen = lit.length;
+      if (si + litLen > slen) return false;
+      for (let k = 0; k < litLen; k++) {
+        const c = s.charCodeAt(si + k);
+        if (c !== lit.charCodeAt(k) && c !== upper.charCodeAt(k)) return false;
+      }
       ti++;
       si += litLen;
     }
