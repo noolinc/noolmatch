@@ -1,0 +1,55 @@
+{
+  "name": "noolmatch",
+  "version": "1.0.0",
+  "description": "High-performance glob pattern matching library with full minimatch feature parity. Drop-in replacement.",
+  "main": "dist/cjs/index.js",
+  "module": "dist/esm/index.mjs",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.js",
+      "types": "./dist/types/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "npm run build:esm && npm run build:cjs && npm run build:types",
+    "build:esm": "esbuild src/index.ts --bundle --format=esm --outfile=dist/esm/index.mjs --minify",
+    "build:cjs": "esbuild src/index.ts --bundle --format=cjs --outfile=dist/cjs/index.js --minify",
+    "build:types": "tsc --emitDeclarationOnly --declaration --outDir dist/types",
+    "test": "node --test tests/*.test.mjs",
+    "test:watch": "node --test --watch tests/*.test.mjs",
+    "bench": "node bench/benchmark.mjs",
+    "bench:report": "node bench/report.mjs",
+    "lint": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "glob",
+    "match",
+    "minimatch",
+    "pattern",
+    "wildcard",
+    "filepath",
+    "micromatch",
+    "picomatch",
+    "performance"
+  ],
+  "author": "noolmatch contributors",
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "minimatch": "^10.0.1",
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false
+}
