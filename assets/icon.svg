@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6C5CE7"/>
+      <stop offset="100%" style="stop-color:#00B894"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FDCB6E"/>
+      <stop offset="100%" style="stop-color:#E17055"/>
+    </linearGradient>
+  </defs>
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="240" fill="url(#bg)"/>
+  <!-- Stylized 'n' with motion lines -->
+  <g transform="translate(120, 130)">
+    <!-- n shape -->
+    <path d="M 30 220 L 30 100 Q 30 60 70 60 L 90 60 Q 130 60 130 100 L 130 140 Q 130 180 170 180 L 260 180 L 260 220" 
+          stroke="white" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <!-- Speed lines -->
+    <line x1="280" y1="100" x2="340" y2="100" stroke="white" stroke-width="12" stroke-linecap="round" opacity="0.9"/>
+    <line x1="280" y1="140" x2="370" y2="140" stroke="white" stroke-width="12" stroke-linecap="round" opacity="0.7"/>
+    <line x1="280" y1="180" x2="350" y2="180" stroke="white" stroke-width="12" stroke-linecap="round" opacity="0.5"/>
+  </g>
+  <!-- Star/glob sparkle -->
+  <g transform="translate(380, 120)">
+    <circle cx="0" cy="0" r="18" fill="url(#star)"/>
+    <circle cx="50" cy="30" r="12" fill="url(#star)" opacity="0.8"/>
+    <circle cx="20" cy="60" r="8" fill="url(#star)" opacity="0.6"/>
+  </g>
+  <!-- Star rays -->
+  <g transform="translate(380, 120)" stroke="url(#star)" stroke-width="4" stroke-linecap="round">
+    <line x1="0" y1="-28" x2="0" y2="-42"/>
+    <line x1="0" y1="28" x2="0" y2="42"/>
+    <line x1="-28" y1="0" x2="-42" y2="0"/>
+    <line x1="28" y1="0" x2="42" y2="0"/>
+    <line x1="-20" y1="-20" x2="-30" y2="-30"/>
+    <line x1="20" y1="20" x2="30" y2="30"/>
+    <line x1="-20" y1="20" x2="-30" y2="30"/>
+    <line x1="20" y1="-20" x2="30" y2="-30"/>
+  </g>
+</svg>

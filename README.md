@@ -1,9 +1,19 @@
-# noolmatch
+<p align="center">
+  <img src="assets/icon.svg" alt="noolmatch" width="128" height="128">
+</p>
 
-> High-performance glob pattern matching library with full minimatch feature parity. Drop-in replacement.
+<h1 align="center">noolmatch</h1>
 
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](https://nodejs.org)
+<p align="center">
+  <strong>High-performance glob pattern matching library with full minimatch feature parity. Drop-in replacement.</strong>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+  <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg" alt="Node.js"></a>
+  <a href="https://www.npmjs.com/package/noolmatch"><img src="https://img.shields.io/npm/v/noolmatch.svg" alt="npm version"></a>
+  <a href="https://github.com/noolinc/noolmatch/actions"><img src="https://github.com/noolinc/noolmatch/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
 
 **noolmatch** is a blazing-fast glob matching library designed as a drop-in replacement for [minimatch](https://www.npmjs.com/package/minimatch). It provides identical API compatibility while delivering **2.9x–21x faster** performance across all pattern types.
 

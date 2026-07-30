@@ -1,4 +1,4 @@
-intent: Add 'Built with Nool' section to README: agent details, workflow, Knot DAG tracking, agent coordination
-knot_id: b347ce10988ac48524a83bb881a210a1bb16a451afd8735a1f8e4d221eaa9bd9
-solidified_at: 1785404782291
+intent: Add SVG icon and center README header with badges
+knot_id: 3606e8b723fcdfc20722c6004373d582d830288debacc77f8ca25668aa518ffb
+solidified_at: 1785404871361
 thread: main
