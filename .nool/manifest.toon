@@ -1,4 +1,4 @@
-intent: Update copyright to Nool,Inc, add picomatch to benchmarks, fix test expectations, add precommit hook, update README with nool link and 4-way benchmark results
-knot_id: 950685347d36c1d73bdded6fc32d43f4d2c3c02ebae1b49db9912e97c33cc028
-solidified_at: 1785407742211
+intent: Add nool.toml configuration
+knot_id: f67124766d73da8b139b9218f4530c8be076758490963dbaeb1f1d9247416752
+solidified_at: 1785407746412
 thread: main
